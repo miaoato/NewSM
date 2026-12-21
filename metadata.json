@@ -1,0 +1,6 @@
+{
+  "name": "Save Money or Save Monkey",
+  "description": "結合個人財務管理與猴子辦公室養成的互動式遊戲化記帳 Web APP：守住錢包，還是放生猴子？",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

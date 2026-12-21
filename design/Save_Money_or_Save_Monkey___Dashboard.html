@@ -1,0 +1,1010 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save Money or Save Monkey — 遊戲化記帳儀表板</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f334a5a85f9c3363===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cream-bg': '#FFF9EF',
+        'card-surface': '#FFFFFF',
+        'sage-primary': '#75A985',
+        'on-sage-primary': '#132A1B',
+        'honey-gold': '#F6C978',
+        'on-honey-gold': '#271900',
+        'cocoa-text': '#594A3C',
+        'coral-alert': '#E87968',
+        'on-coral-alert': '#2D0B06',
+        'light-wood': '#E8D8C0',
+        'on-light-wood': '#3B2E21',
+        'primary': '#366849',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEFE2',
+        'on-primary-container': '#1D5033',
+        'secondary': '#7A5911',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEED8',
+        'on-secondary-container': '#412D00',
+        'surface': '#FFF9EF',
+        'on-surface': '#594A3C',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFFDF8',
+        'surface-container': '#F7EFE1',
+        'surface-container-high': '#E8D8C0',
+        'on-surface-variant': '#6C5B4D',
+        'outline': '#857464',
+        'outline-variant': '#E2D3BE',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fredoka"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'progress-fill': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-fill': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes monkey-bob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes monkey-panic {
+      0%, 100% { transform: translateX(0px) rotate(0deg); }
+      25% { transform: translateX(-4px) rotate(-3deg); }
+      75% { transform: translateX(4px) rotate(3deg); }
+    }
+    .animate-monkey-bob {
+      animation: monkey-bob 2.8s ease-in-out infinite;
+    }
+    .animate-monkey-panic {
+      animation: monkey-panic 0.35s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-monkey-bob, .animate-monkey-panic {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream-bg text-on-surface min-h-screen font-body">
+  <div class="min-h-screen flex flex-col max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg gap-gutter-lg">
+
+    <!-- A. 頂部品牌區 -->
+    <header class="bg-card-surface rounded-xl border border-outline-variant px-gutter-lg py-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgqLa0VO0Cy5pPQyT26mjfNkj-YaPjMb1UIDtfy0uI30GGbSpNWlHko5aY6aiWFbt53E49tATIaTAn_A_DiXk7rnkkCBI-iuIVWAiMftzqUQsAYAyB1dKiKZNMrHAsZpV93msRcUthHwB9W_24__SGd-jiPVPwTLlV6AlIiY7qsbCgUFiVmKHOASdFgWL_lm2jalMScV2b-9LEl52qQZqFQh8sNy3GlMAasZTzgVB1fpulO-0" alt="Save Money or Save Monkey 猴子圖示" class="w-12 h-12 rounded-full object-cover border-2 border-light-wood shrink-0" data-stitch-original-src="32dfb44cd801ab54===../../images/monkey_logo.jpg">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-sm flex-wrap">
+            <h1 data-design-text-token="headline-md" class="font-display text-headline-md text-on-surface tracking-tight">
+              Save Money or Save Monkey
+            </h1>
+            <span id="header-status-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">儲蓄穩健中</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            守住錢包，還是放生猴子？
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-gutter-sm" aria-label="主功能導覽">
+        <button id="open-pokedex-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="relative inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-honey-gold text-on-honey-gold border-b-4 border-secondary hover:opacity-95 active:translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">猴子圖鑑</span>
+          <span id="pokedex-count-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-card-surface text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2/3</span>
+          </span>
+        </button>
+
+        <button id="sound-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="切換音效開關" aria-pressed="true" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span id="sound-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg">
+
+      <!-- B. 財務狀態區 -->
+      <section aria-label="財務狀態總覽" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+        <!-- 主存款與進度條卡片 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-card-surface text-on-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">
+                目前總存款餘額
+              </span>
+              <div class="flex items-baseline gap-gutter-sm">
+                <span id="balance-display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-primary tabular-nums">
+                  NT$ 38,500
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <button id="btn-add-income" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-primary text-on-primary border-b-4 border-on-primary-container hover:opacity-95 active:translate-y-0.5 transition-transform duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">記收入</span>
+              </button>
+
+              <button id="btn-add-expense" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-error text-on-error border-b-4 border-on-error-container hover:opacity-95 active:translate-y-0.5 transition-transform duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove_circle</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">記支出</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 解鎖進度條 -->
+          <div class="bg-surface-container-low rounded-lg border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">workspace_premium</span>
+                <span id="next-unlock-text" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">
+                  距離解鎖「手拿熱拿鐵裝備」還差 NT$ 1,500
+                </span>
+              </div>
+              <span id="progress-percent-text" data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">
+                96%
+              </span>
+            </div>
+
+            <div class="w-full h-4 rounded-full bg-surface-container overflow-hidden border border-outline-variant">
+              <div id="savings-progress-bar" class="h-full rounded-full bg-sage-primary transition-transform duration-progress-fill ease-progress-fill origin-left" style="width: 96%;"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span id="progress-min-label" data-design-text-token="label-md" class="font-label text-label-md tabular-nums">NT$ 30,000</span>
+              <span id="progress-max-label" data-design-text-token="label-md" class="font-label text-label-md tabular-nums">目標 NT$ 40,000</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 總收入 & 總支出雙卡片 -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card-surface text-on-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">本月總收入</span>
+              <span id="income-display" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-primary tabular-nums">
+                + NT$ 52,000
+              </span>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">trending_up</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-card-surface text-on-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">本月總支出</span>
+              <span id="expense-display" data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-error tabular-nums">
+                - NT$ 13,500
+              </span>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">trending_down</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- C. 猴子辦公室（核心視覺） -->
+      <section aria-label="猴子辦公室遊戲場景" class="bg-card-surface rounded-xl border-2 border-light-wood p-gutter-md md:p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">home_work</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+              猴子辦公室
+            </h2>
+            <span id="office-mood-pill" class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">2 隻猴子上班中</span>
+            </span>
+          </div>
+
+          <!-- 快速狀態預覽切換（方便測試各階段視覺） -->
+          <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="場景狀態預覽">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant mr-1">情境預覽：</span>
+            <button type="button" data-preset="empty" class="preset-btn px-2.5 py-1 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">空房間 (&lt;1萬)</span>
+            </button>
+            <button type="button" data-preset="starter" class="preset-btn px-2.5 py-1 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">起步 (1.8萬)</span>
+            </button>
+            <button type="button" data-preset="steady" class="preset-btn px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">穩健 (3.85萬)</span>
+            </button>
+            <button type="button" data-preset="rich" class="preset-btn px-2.5 py-1 rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">滿編 (6.5萬)</span>
+            </button>
+            <button type="button" data-preset="panic" class="preset-btn px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">崩潰警報</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 橫向大型遊戲場景容器 -->
+        <div class="relative w-full aspect-[16/9] min-h-[360px] max-h-[560px] rounded-xl overflow-hidden border-2 border-light-wood bg-surface-container">
+          <!-- 辦公室背景插畫（不含猴子，純淨溫暖場景） -->
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBV0cBAhVggBO9fEA_vPlXuWepPl137IS0BiOty37QTb26UPWgiowH_rnO-olG75lKNALpy8HP6PIHaioNA3NwXVK-kEypayaBbftAAJSCtDwg6ig3WSRIV-CiFh2X6Hj_bcjVGZkis92504GSPRPFXo9IMdRL4JTEzmgcWtuKN7-C0PxXvmtFNIY54D-Ae20qnRs4rajVP-RrU1GaZV_tTRgpBUPz7SeeNhbfYcuDEAkpcRrE5DiCEKBI" alt="溫暖的猴子辦公室背景：淺木質地板、大窗戶、書桌、電腦、書櫃與盆栽" class="w-full h-full object-cover select-none" data-stitch-original-src="7b63eb4f3e4cccbd===../../images/office_scene_bg.jpg">
+
+          <!-- 危機警報遮罩（僅在崩潰狀態顯示） -->
+          <div id="panic-banner" hidden class="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-error text-on-error shadow-md flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">存款大幅縮水！猴子裝備脫落、準備逃離辦公室！</span>
+          </div>
+
+          <!-- 空房間提示（存款 < NT$10,000 時顯示） -->
+          <div id="empty-room-overlay" hidden class="absolute inset-0 z-20 bg-on-surface/25 flex items-center justify-center p-gutter-md">
+            <div class="bg-card-surface rounded-xl border-2 border-light-wood p-gutter-lg max-w-md text-center shadow-lg flex flex-col items-center gap-gutter-md">
+              <div class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">savings</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                  辦公室目前空蕩蕩的⋯
+                </h3>
+                <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+                  存超過 1 萬，迎來你的第一隻猴子！
+                </p>
+              </div>
+              <button id="empty-state-save-btn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-primary text-on-primary border-b-4 border-on-primary-container hover:opacity-95 active:translate-y-0.5 transition-transform duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">馬上存一筆</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 獨立角色層：猴子 1 — 香蕉丸（書桌前） -->
+          <button id="monkey-1" type="button" aria-label="點擊與實習生香蕉丸互動" class="group absolute left-[44%] bottom-[16%] z-10 w-28 md:w-36 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl cursor-pointer animate-monkey-bob">
+            <div id="speech-1" hidden class="absolute -top-14 left-1/2 -translate-x-1/2 w-48 bg-card-surface text-on-surface border border-outline-variant rounded-lg px-3 py-1.5 shadow-md text-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md">今天也守住錢包了嗎？</span>
+            </div>
+            <svg viewBox="0 0 160 170" class="w-full h-auto drop-shadow-md" aria-hidden="true">
+              <!-- Ground shadow -->
+              <ellipse cx="80" cy="158" rx="34" ry="6" fill="#594A3C" opacity="0.14"></ellipse>
+              <!-- Curled Tail -->
+              <path d="M44 128 C16 128, 14 96, 30 94 C38 93, 40 104, 33 106" fill="none" stroke="#6B4F3B" stroke-width="9" stroke-linecap="round"></path>
+              <path d="M44 128 C16 128, 14 96, 30 94 C38 93, 40 104, 33 106" fill="none" stroke="#E6C29F" stroke-width="4" stroke-linecap="round"></path>
+              <!-- Cheering Arms -->
+              <path d="M52 104 C36 90, 28 74, 36 66 C42 60, 50 70, 56 88" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5" stroke-linejoin="round"></path>
+              <path d="M108 104 C124 90, 132 74, 124 66 C118 60, 110 70, 104 88" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5" stroke-linejoin="round"></path>
+              <!-- Legs & Cute Paws -->
+              <path d="M63 134 L58 152 C56 156, 66 157, 70 152 L73 136" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5" stroke-linejoin="round"></path>
+              <path d="M97 134 L102 152 C104 156, 94 157, 90 152 L87 136" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5" stroke-linejoin="round"></path>
+              <!-- Chibi Body -->
+              <ellipse cx="80" cy="118" rx="28" ry="26" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5"></ellipse>
+              <ellipse cx="80" cy="120" rx="17" ry="18" fill="#FFF5EA"></ellipse>
+              <!-- Big Round Ears -->
+              <circle cx="34" cy="58" r="14" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5"></circle>
+              <circle cx="34" cy="58" r="7.5" fill="#F5C9B8"></circle>
+              <circle cx="126" cy="58" r="14" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5"></circle>
+              <circle cx="126" cy="58" r="7.5" fill="#F5C9B8"></circle>
+              <!-- Chibi Squished Head -->
+              <ellipse cx="80" cy="58" rx="41" ry="34" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5"></ellipse>
+              <!-- Fluffy Hair Swirl -->
+              <path d="M72 25 C70 12, 84 12, 86 24 C90 18, 96 22, 92 28" fill="#E6C29F" stroke="#6B4F3B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Heart-shaped Cream Face Mask -->
+              <path d="M46 58 C46 38, 68 38, 80 48 C92 38, 114 38, 114 58 C114 78, 98 89, 80 89 C62 89, 46 78, 46 58 Z" fill="#FFF5EA"></path>
+              <!-- Happy Sparkling Eyes -->
+              <g class="eyes-happy">
+                <circle cx="63" cy="57" r="7" fill="#4A3728"></circle>
+                <circle cx="60.5" cy="54.5" r="2.6" fill="#FFFFFF"></circle>
+                <circle cx="65.5" cy="59.5" r="1.2" fill="#FFFFFF"></circle>
+                <circle cx="97" cy="57" r="7" fill="#4A3728"></circle>
+                <circle cx="94.5" cy="54.5" r="2.6" fill="#FFFFFF"></circle>
+                <circle cx="99.5" cy="59.5" r="1.2" fill="#FFFFFF"></circle>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="52" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+                <ellipse cx="108" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+                <!-- Nose & Happy Open Mouth -->
+                <ellipse cx="80" cy="65" rx="2.5" ry="1.6" fill="#6B4F3B"></ellipse>
+                <path d="M72 71 Q80 82 88 71 Z" fill="#E87968" stroke="#6B4F3B" stroke-width="2" stroke-linejoin="round"></path>
+                <ellipse cx="80" cy="76" rx="4.5" ry="2.5" fill="#F8B4AA"></ellipse>
+              </g>
+              <!-- Panic Eyes -->
+              <g class="eyes-panic" hidden>
+                <circle cx="63" cy="57" r="7.5" fill="#FFFFFF" stroke="#6B4F3B" stroke-width="2.5"></circle>
+                <circle cx="63" cy="57" r="2.5" fill="#4A3728"></circle>
+                <circle cx="97" cy="57" r="7.5" fill="#FFFFFF" stroke="#6B4F3B" stroke-width="2.5"></circle>
+                <circle cx="97" cy="57" r="2.5" fill="#4A3728"></circle>
+                <ellipse cx="80" cy="75" rx="6" ry="7" fill="#4A3728"></ellipse>
+                <path d="M122 36 Q128 45 122 50 Q116 45 122 36 Z" fill="#75A985"></path>
+              </g>
+              <!-- Equipment 1: Sage Tie (>= 15,000) -->
+              <g id="eq-tie">
+                <path d="M65 93 L95 93" stroke="#75A985" stroke-width="5" stroke-linecap="round"></path>
+                <polygon points="75,95 85,95 88,118 80,126 72,118" fill="#75A985" stroke="#366849" stroke-width="2.5" stroke-linejoin="round"></polygon>
+              </g>
+              <!-- Equipment 2: Gold Glasses (>= 25,000) -->
+              <g id="eq-glasses">
+                <circle cx="63" cy="57" r="11" fill="none" stroke="#F6C978" stroke-width="3"></circle>
+                <circle cx="97" cy="57" r="11" fill="none" stroke="#F6C978" stroke-width="3"></circle>
+                <line x1="74" y1="57" x2="86" y2="57" stroke="#F6C978" stroke-width="3"></line>
+              </g>
+              <!-- Equipment 3: Coffee Mug (>= 40,000) -->
+              <g id="eq-coffee">
+                <rect x="18" y="96" width="18" height="20" rx="4" fill="#FFFFFF" stroke="#594A3C" stroke-width="2.5"></rect>
+                <path d="M18 102 Q11 102 11 107 Q11 112 18 112" fill="none" stroke="#594A3C" stroke-width="2.5"></path>
+                <path d="M24 91 Q26 86 24 83 M30 91 Q32 86 30 83" fill="none" stroke="#E8D8C0" stroke-width="2.5" stroke-linecap="round"></path>
+              </g>
+            </svg>
+            <span class="block mt-1 px-2.5 py-0.5 rounded-full bg-card-surface/95 border border-outline-variant text-center shadow-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">香蕉丸</span>
+            </span>
+          </button>
+
+          <!-- 獨立角色層：猴子 2 — 財務長可可豆（鼠尾草綠西裝小猴＋公事包） -->
+          <button id="monkey-2" type="button" aria-label="點擊與財務長可可豆互動" class="group absolute right-[15%] bottom-[12%] z-10 w-28 md:w-36 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl cursor-pointer animate-monkey-bob" style="animation-delay: 0.6s;">
+            <div id="speech-2" hidden class="absolute -top-14 left-1/2 -translate-x-1/2 w-48 bg-card-surface text-on-surface border border-outline-variant rounded-lg px-3 py-1.5 shadow-md text-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md">存款突破 3 萬！我來報到了！</span>
+            </div>
+            <svg viewBox="0 0 160 170" class="w-full h-auto drop-shadow-md" aria-hidden="true">
+              <ellipse cx="80" cy="158" rx="34" ry="6" fill="#594A3C" opacity="0.14"></ellipse>
+              <!-- Tail -->
+              <path d="M46 128 C20 128, 18 98, 32 96" fill="none" stroke="#594A3C" stroke-width="8" stroke-linecap="round"></path>
+              <path d="M46 128 C20 128, 18 98, 32 96" fill="none" stroke="#C49A76" stroke-width="3.5" stroke-linecap="round"></path>
+              <!-- Sage Suit Body & Jacket -->
+              <ellipse cx="80" cy="120" rx="28" ry="26" fill="#5E8B6E" stroke="#366849" stroke-width="3.5"></ellipse>
+              <polygon points="68,94 92,94 80,122" fill="#FFF9EF"></polygon>
+              <polygon points="77,95 83,95 85,114 80,120 75,114" fill="#F6C978" stroke="#7A5911" stroke-width="1.5"></polygon>
+              <!-- Legs & Shoes -->
+              <rect x="61" y="138" width="13" height="14" rx="5" fill="#366849"></rect>
+              <rect x="86" y="138" width="13" height="14" rx="5" fill="#366849"></rect>
+              <ellipse cx="66" cy="152" rx="9" ry="5" fill="#594A3C"></ellipse>
+              <ellipse cx="94" cy="152" rx="9" ry="5" fill="#594A3C"></ellipse>
+              <!-- Arms & Briefcase -->
+              <path d="M54 102 C40 108, 38 122, 48 124" fill="none" stroke="#5E8B6E" stroke-width="11" stroke-linecap="round"></path>
+              <circle cx="48" cy="124" r="6" fill="#C49A76" stroke="#594A3C" stroke-width="2.5"></circle>
+              <path d="M106 102 C118 110, 120 122, 112 126" fill="none" stroke="#5E8B6E" stroke-width="11" stroke-linecap="round"></path>
+              <circle cx="112" cy="126" r="6" fill="#C49A76" stroke="#594A3C" stroke-width="2.5"></circle>
+              <!-- Briefcase -->
+              <rect x="106" y="124" width="28" height="22" rx="4" fill="#B6865E" stroke="#594A3C" stroke-width="2.5"></rect>
+              <path d="M115 124 L115 119 L125 119 L125 124" fill="none" stroke="#594A3C" stroke-width="2.5"></path>
+              <rect x="117" y="133" width="6" height="4" rx="1" fill="#F6C978"></rect>
+              <!-- Big Round Ears -->
+              <circle cx="34" cy="58" r="14" fill="#C49A76" stroke="#594A3C" stroke-width="3.5"></circle>
+              <circle cx="34" cy="58" r="7.5" fill="#F5C9B8"></circle>
+              <circle cx="126" cy="58" r="14" fill="#C49A76" stroke="#594A3C" stroke-width="3.5"></circle>
+              <circle cx="126" cy="58" r="7.5" fill="#F5C9B8"></circle>
+              <!-- Chibi Head -->
+              <ellipse cx="80" cy="58" rx="41" ry="34" fill="#C49A76" stroke="#594A3C" stroke-width="3.5"></ellipse>
+              <path d="M74 25 Q80 14 86 25" fill="#C49A76" stroke="#594A3C" stroke-width="3.5" stroke-linecap="round"></path>
+              <path d="M46 58 C46 38, 68 38, 80 48 C92 38, 114 38, 114 58 C114 78, 98 89, 80 89 C62 89, 46 78, 46 58 Z" fill="#FFF5EA"></path>
+              <g class="eyes-happy">
+                <circle cx="63" cy="57" r="7" fill="#4A3728"></circle>
+                <circle cx="60.5" cy="54.5" r="2.6" fill="#FFFFFF"></circle>
+                <circle cx="65.5" cy="59.5" r="1.2" fill="#FFFFFF"></circle>
+                <circle cx="97" cy="57" r="7" fill="#4A3728"></circle>
+                <circle cx="94.5" cy="54.5" r="2.6" fill="#FFFFFF"></circle>
+                <circle cx="99.5" cy="59.5" r="1.2" fill="#FFFFFF"></circle>
+                <ellipse cx="52" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+                <ellipse cx="108" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+                <path d="M73 72 Q80 79 87 72" fill="none" stroke="#594A3C" stroke-width="3" stroke-linecap="round"></path>
+              </g>
+              <g class="eyes-panic" hidden>
+                <circle cx="63" cy="57" r="7.5" fill="#FFFFFF" stroke="#594A3C" stroke-width="2.5"></circle>
+                <circle cx="63" cy="57" r="2.5" fill="#4A3728"></circle>
+                <circle cx="97" cy="57" r="7.5" fill="#FFFFFF" stroke="#594A3C" stroke-width="2.5"></circle>
+                <circle cx="97" cy="57" r="2.5" fill="#4A3728"></circle>
+                <ellipse cx="80" cy="75" rx="6" ry="7" fill="#4A3728"></ellipse>
+              </g>
+              <!-- Equipment: Gold Crown (>= 50,000) -->
+              <g id="eq-crown">
+                <polygon points="58,27 64,10 80,21 96,10 102,27" fill="#F6C978" stroke="#7A5911" stroke-width="3" stroke-linejoin="round"></polygon>
+              </g>
+            </svg>
+            <span class="block mt-1 px-2.5 py-0.5 rounded-full bg-card-surface/95 border border-outline-variant text-center shadow-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">可可豆</span>
+            </span>
+          </button>
+
+          <!-- 獨立角色層：猴子 3 — 咖啡師焦糖捲（蜂蜜奶油開心小猴） -->
+          <button id="monkey-3" type="button" aria-label="點擊與咖啡師焦糖捲互動" class="group absolute left-[18%] bottom-[12%] z-10 w-28 md:w-36 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl cursor-pointer animate-monkey-bob" style="animation-delay: 1.2s;" hidden>
+            <div id="speech-3" hidden class="absolute -top-14 left-1/2 -translate-x-1/2 w-48 bg-card-surface text-on-surface border border-outline-variant rounded-lg px-3 py-1.5 shadow-md text-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md">存款 5 萬達成！請喝特調！</span>
+            </div>
+            <svg viewBox="0 0 160 170" class="w-full h-auto drop-shadow-md" aria-hidden="true">
+              <ellipse cx="80" cy="158" rx="34" ry="6" fill="#594A3C" opacity="0.14"></ellipse>
+              <path d="M44 128 C16 128, 14 96, 30 94" fill="none" stroke="#7A5911" stroke-width="9" stroke-linecap="round"></path>
+              <path d="M44 128 C16 128, 14 96, 30 94" fill="none" stroke="#F6C978" stroke-width="4" stroke-linecap="round"></path>
+              <!-- Cheering Arms -->
+              <path d="M52 104 C36 90, 28 74, 36 66 C42 60, 50 70, 56 88" fill="#F6C978" stroke="#7A5911" stroke-width="3.5" stroke-linejoin="round"></path>
+              <path d="M108 104 C124 90, 132 74, 124 66 C118 60, 110 70, 104 88" fill="#F6C978" stroke="#7A5911" stroke-width="3.5" stroke-linejoin="round"></path>
+              <!-- Legs -->
+              <path d="M63 134 L58 152 C56 156, 66 157, 70 152 L73 136" fill="#F6C978" stroke="#7A5911" stroke-width="3.5" stroke-linejoin="round"></path>
+              <path d="M97 134 L102 152 C104 156, 94 157, 90 152 L87 136" fill="#F6C978" stroke="#7A5911" stroke-width="3.5" stroke-linejoin="round"></path>
+              <!-- Body -->
+              <ellipse cx="80" cy="118" rx="28" ry="26" fill="#F6C978" stroke="#7A5911" stroke-width="3.5"></ellipse>
+              <ellipse cx="80" cy="120" rx="17" ry="18" fill="#FFF9EF"></ellipse>
+              <!-- Sage Tie -->
+              <polygon points="75,95 85,95 88,118 80,126 72,118" fill="#75A985" stroke="#366849" stroke-width="2"></polygon>
+              <!-- Ears -->
+              <circle cx="34" cy="58" r="14" fill="#F6C978" stroke="#7A5911" stroke-width="3.5"></circle>
+              <circle cx="34" cy="58" r="7.5" fill="#F5C9B8"></circle>
+              <circle cx="126" cy="58" r="14" fill="#F6C978" stroke="#7A5911" stroke-width="3.5"></circle>
+              <circle cx="126" cy="58" r="7.5" fill="#F5C9B8"></circle>
+              <!-- Head -->
+              <ellipse cx="80" cy="58" rx="41" ry="34" fill="#F6C978" stroke="#7A5911" stroke-width="3.5"></ellipse>
+              <path d="M46 58 C46 38, 68 38, 80 48 C92 38, 114 38, 114 58 C114 78, 98 89, 80 89 C62 89, 46 78, 46 58 Z" fill="#FFF9EF"></path>
+              <!-- Happy Squint Eyes -->
+              <g class="eyes-happy">
+                <path d="M56 57 Q63 49 70 57" fill="none" stroke="#594A3C" stroke-width="3.5" stroke-linecap="round"></path>
+                <path d="M90 57 Q97 49 104 57" fill="none" stroke="#594A3C" stroke-width="3.5" stroke-linecap="round"></path>
+                <ellipse cx="52" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+                <ellipse cx="108" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+                <path d="M72 71 Q80 82 88 71 Z" fill="#E87968" stroke="#594A3C" stroke-width="2" stroke-linejoin="round"></path>
+                <ellipse cx="80" cy="76" rx="4.5" ry="2.5" fill="#F8B4AA"></ellipse>
+              </g>
+            </svg>
+            <span class="block mt-1 px-2.5 py-0.5 rounded-full bg-card-surface/95 border border-outline-variant text-center shadow-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">焦糖捲</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- D. 近期收支明細 & 裝備解鎖里程碑 -->
+      <section aria-label="收支明細與解鎖進度" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+        <!-- 近期收支紀錄 -->
+        <article class="lg:col-span-7 bg-card-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">近期收支明細</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">即時影響猴子辦公室</span>
+          </header>
+
+          <ul id="transaction-list" class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between gap-gutter-md p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+                </span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">12月薪資入帳</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">今天 09:30・固定收入</span>
+                </div>
+              </div>
+              <span data-design-text-token="title-md" class="font-display text-title-md text-primary tabular-nums">+ NT$ 48,000</span>
+            </li>
+
+            <li class="flex items-center justify-between gap-gutter-md p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_cafe</span>
+                </span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">手搖飲與下午茶</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">昨天 15:20・餐飲支出</span>
+                </div>
+              </div>
+              <span data-design-text-token="title-md" class="font-display text-title-md text-error tabular-nums">- NT$ 320</span>
+            </li>
+
+            <li class="flex items-center justify-between gap-gutter-md p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span>
+                </span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">設計接案尾款</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">12/14・額外收入</span>
+                </div>
+              </div>
+              <span data-design-text-token="title-md" class="font-display text-title-md text-primary tabular-nums">+ NT$ 4,000</span>
+            </li>
+
+            <li class="flex items-center justify-between gap-gutter-md p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+                </span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">居家生活採買</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">12/12・日常支出</span>
+                </div>
+              </div>
+              <span data-design-text-token="title-md" class="font-display text-title-md text-error tabular-nums">- NT$ 13,180</span>
+            </li>
+          </ul>
+        </article>
+
+        <!-- 猴子與裝備解鎖里程碑 -->
+        <article class="lg:col-span-5 bg-card-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">裝備與夥伴解鎖線</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">存款越高越豪華</span>
+          </header>
+
+          <ul id="milestone-list" class="flex flex-col gap-gutter-sm">
+            <li data-threshold="10000" class="milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-primary-container/50 border border-sage-primary">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">實習生「香蕉丸」報到</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">存款達 NT$ 10,000</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">已解鎖</span>
+              </span>
+            </li>
+
+            <li data-threshold="15000" class="milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-primary-container/50 border border-sage-primary">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">鼠尾草綠上班領帶</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">存款達 NT$ 15,000</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">已解鎖</span>
+              </span>
+            </li>
+
+            <li data-threshold="25000" class="milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-primary-container/50 border border-sage-primary">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">金絲專業細框眼鏡</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">存款達 NT$ 25,000</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">已解鎖</span>
+              </span>
+            </li>
+
+            <li data-threshold="30000" class="milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-primary-container/50 border border-sage-primary">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">財務長「可可豆」加入</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">存款達 NT$ 30,000</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">已解鎖</span>
+              </span>
+            </li>
+
+            <li data-threshold="40000" class="milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">提神熱拿鐵馬克杯</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">存款達 NT$ 40,000</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">
+                <span data-design-text-token="label-md">未解鎖</span>
+              </span>
+            </li>
+
+            <li data-threshold="50000" class="milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">黃金皇冠 + 咖啡師「焦糖捲」</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">存款達 NT$ 50,000</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md">
+                <span data-design-text-token="label-md">未解鎖</span>
+              </span>
+            </li>
+          </ul>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- 記帳 Modal -->
+  <dialog id="tx-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="tx-modal-title" class="rounded-xl bg-card-surface text-on-surface border border-outline-variant p-6 max-w-md w-full shadow-lg backdrop:bg-on-surface/40">
+    <header class="flex items-start justify-between gap-4 mb-4">
+      <div class="flex flex-col gap-1">
+        <h2 id="tx-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">記一筆收入</h2>
+        <p id="tx-modal-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          輸入金額後，猴子辦公室會即時反應變化。
+        </p>
+      </div>
+      <button id="close-tx-modal" type="button" aria-label="關閉記帳視窗" class="w-9 h-9 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="tx-form" class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="tx-title-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">項目名稱</label>
+        <input id="tx-title-input" type="text" required placeholder="例如：加班獎金、手搖飲、聚餐" class="rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="tx-amount-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">金額（NT$）</label>
+        <input id="tx-amount-input" type="number" min="1" required placeholder="2000" class="rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-display text-title-lg text-on-surface tabular-nums focus:border-primary focus:ring-primary">
+      </div>
+
+      <footer class="flex items-center justify-end gap-3 pt-2">
+        <button id="cancel-tx-btn" type="button" class="px-4 py-2 rounded-md bg-surface-container text-on-surface font-label text-label-lg hover:bg-surface-container-high">
+          <span data-design-text-token="label-lg">取消</span>
+        </button>
+        <button id="submit-tx-btn" type="submit" class="px-5 py-2 rounded-md bg-primary text-on-primary font-label text-label-lg border-b-4 border-on-primary-container">
+          <span data-design-text-token="label-lg">儲存紀錄</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- 猴子圖鑑 Modal -->
+  <dialog id="pokedex-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="pokedex-modal-title" class="rounded-xl bg-card-surface text-on-surface border border-outline-variant p-6 max-w-2xl w-full shadow-lg backdrop:bg-on-surface/40">
+    <header class="flex items-start justify-between gap-4 mb-6">
+      <div class="flex flex-col gap-1">
+        <h2 id="pokedex-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">猴子圖鑑</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          守住存款就能招募更多夥伴，讓辦公室越來越熱鬧！
+        </p>
+      </div>
+      <button id="close-pokedex-modal" type="button" aria-label="關閉圖鑑" class="w-9 h-9 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface-container-high">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+      <article class="rounded-lg border border-sage-primary bg-primary-container/30 p-4 flex flex-col gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md self-start">
+          <span data-design-text-token="label-md">已解鎖</span>
+        </span>
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">實習生・香蕉丸</h3>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">解鎖條件：NT$ 10,000。最愛在書桌前整理發票。</p>
+      </article>
+
+      <article class="rounded-lg border border-sage-primary bg-primary-container/30 p-4 flex flex-col gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md self-start">
+          <span data-design-text-token="label-md">已解鎖</span>
+        </span>
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">財務長・可可豆</h3>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">解鎖條件：NT$ 30,000。嚴格把關每一筆衝動消費。</p>
+      </article>
+
+      <article id="pokedex-card-3" class="rounded-lg border border-outline-variant bg-surface-container-low p-4 flex flex-col gap-2">
+        <span id="pokedex-badge-3" class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md self-start">
+          <span data-design-text-token="label-md">未解鎖</span>
+        </span>
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">咖啡師・焦糖捲</h3>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">解鎖條件：NT$ 50,000。為大家手沖省錢特調。</p>
+      </article>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const state = {
+        income: 52000,
+        expense: 13500,
+        soundOn: true,
+        panicMode: false,
+        txType: 'income',
+      };
+
+      const milestones = [
+        { amount: 10000, name: '第一隻猴子「香蕉丸」' },
+        { amount: 15000, name: '鼠尾草綠上班領帶' },
+        { amount: 25000, name: '金絲專業細框眼鏡' },
+        { amount: 30000, name: '第二隻猴子「可可豆」' },
+        { amount: 40000, name: '手拿熱拿鐵裝備' },
+        { amount: 50000, name: '黃金皇冠與第三隻猴子' },
+      ];
+
+      function fmt(n) {
+        return 'NT$ ' + Math.max(0, n).toLocaleString('zh-TW');
+      }
+
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          if (type === 'income') {
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.25);
+          } else if (type === 'expense') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, ctx.currentTime);
+            osc.frequency.setValueAtTime(220, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.25);
+          } else {
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            gain.gain.setValueAtTime(0.05, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.12);
+          }
+        } catch (e) {}
+      }
+
+      function render() {
+        const balance = state.income - state.expense;
+        document.getElementById('balance-display').textContent = fmt(balance);
+        document.getElementById('income-display').textContent = '+ ' + fmt(state.income);
+        document.getElementById('expense-display').textContent = '- ' + fmt(state.expense);
+
+        // Next milestone
+        const next = milestones.find((m) => balance < m.amount);
+        const prevAmount = milestones.filter((m) => balance >= m.amount).slice(-1)[0]?.amount || 0;
+        const bar = document.getElementById('savings-progress-bar');
+        const nextText = document.getElementById('next-unlock-text');
+        const pctText = document.getElementById('progress-percent-text');
+        const minLbl = document.getElementById('progress-min-label');
+        const maxLbl = document.getElementById('progress-max-label');
+
+        if (next) {
+          const diff = next.amount - balance;
+          const span = Math.max(1, next.amount - prevAmount);
+          const pct = Math.min(100, Math.max(0, Math.round(((balance - prevAmount) / span) * 100)));
+          nextText.textContent = `距離解鎖「${next.name}」還差 ${fmt(diff)}`;
+          pctText.textContent = pct + '%';
+          bar.style.width = pct + '%';
+          minLbl.textContent = fmt(prevAmount);
+          maxLbl.textContent = '目標 ' + fmt(next.amount);
+        } else {
+          nextText.textContent = '已解鎖全部猴子與豪華辦公室裝備！';
+          pctText.textContent = '100%';
+          bar.style.width = '100%';
+          minLbl.textContent = 'NT$ 50,000';
+          maxLbl.textContent = '滿編達成';
+        }
+
+        // Monkeys & equipment visibility
+        const emptyOverlay = document.getElementById('empty-room-overlay');
+        const panicBanner = document.getElementById('panic-banner');
+        const m1 = document.getElementById('monkey-1');
+        const m2 = document.getElementById('monkey-2');
+        const m3 = document.getElementById('monkey-3');
+
+        emptyOverlay.hidden = balance >= 10000;
+        m1.hidden = balance < 10000;
+        m2.hidden = balance < 30000;
+        m3.hidden = balance < 50000;
+
+        // Equipment
+        document.getElementById('eq-tie').style.display = !state.panicMode && balance >= 15000 ? 'inline' : 'none';
+        document.getElementById('eq-glasses').style.display = !state.panicMode && balance >= 25000 ? 'inline' : 'none';
+        document.getElementById('eq-coffee').style.display = !state.panicMode && balance >= 40000 ? 'inline' : 'none';
+        document.getElementById('eq-crown').style.display = !state.panicMode && balance >= 50000 ? 'inline' : 'none';
+
+        // Panic visuals
+        panicBanner.hidden = !state.panicMode;
+        [m1, m2].forEach((el) => {
+          if (state.panicMode) {
+            el.classList.remove('animate-monkey-bob');
+            el.classList.add('animate-monkey-panic');
+          } else {
+            el.classList.add('animate-monkey-bob');
+            el.classList.remove('animate-monkey-panic');
+          }
+          el.querySelectorAll('.eyes-happy').forEach((g) => (g.hidden = state.panicMode));
+          el.querySelectorAll('.eyes-panic').forEach((g) => (g.hidden = !state.panicMode));
+        });
+
+        // Header mood & count
+        const unlockedCount = (balance >= 10000 ? 1 : 0) + (balance >= 30000 ? 1 : 0) + (balance >= 50000 ? 1 : 0);
+        document.getElementById('pokedex-count-badge').querySelector('span').textContent = `${unlockedCount}/3`;
+        const moodPill = document.getElementById('office-mood-pill').querySelector('span');
+        const headerBadge = document.getElementById('header-status-badge');
+        if (state.panicMode) {
+          moodPill.textContent = '猴子崩潰警戒中';
+          headerBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container';
+          headerBadge.querySelector('span').textContent = '存款危機警告';
+        } else if (balance < 10000) {
+          moodPill.textContent = '空房間等待夥伴';
+          headerBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container';
+          headerBadge.querySelector('span').textContent = '努力存錢中';
+        } else {
+          moodPill.textContent = `${unlockedCount} 隻猴子上班中`;
+          headerBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container';
+          headerBadge.querySelector('span').textContent = '儲蓄穩健中';
+        }
+
+        // Update milestone checklist
+        document.querySelectorAll('.milestone-item').forEach((li) => {
+          const threshold = Number(li.dataset.threshold);
+          const unlocked = balance >= threshold;
+          const icon = li.querySelector('.material-symbols-outlined');
+          const tag = li.querySelector('span:last-child');
+          if (unlocked) {
+            li.className = 'milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-primary-container/50 border border-sage-primary';
+            icon.textContent = 'check_circle';
+            icon.className = 'material-symbols-outlined text-title-lg text-primary';
+            tag.className = 'px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-md';
+            tag.querySelector('span').textContent = '已解鎖';
+          } else {
+            li.className = 'milestone-item flex items-center justify-between gap-3 p-3 rounded-lg bg-surface-container-low border border-outline-variant';
+            icon.textContent = 'lock';
+            icon.className = 'material-symbols-outlined text-title-lg text-on-surface-variant';
+            tag.className = 'px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md';
+            tag.querySelector('span').textContent = '未解鎖';
+          }
+        });
+      }
+
+      // Preset buttons
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          state.panicMode = false;
+          if (p === 'empty') { state.income = 20000; state.expense = 12500; }
+          if (p === 'starter') { state.income = 30000; state.expense = 12000; }
+          if (p === 'steady') { state.income = 52000; state.expense = 13500; }
+          if (p === 'rich') { state.income = 80000; state.expense = 15000; }
+          if (p === 'panic') { state.income = 35000; state.expense = 18000; state.panicMode = true; playTone('expense'); }
+          else { playTone('click'); }
+          render();
+        });
+      });
+
+      // Monkey speech bubbles
+      [1, 2, 3].forEach((id) => {
+        const m = document.getElementById('monkey-' + id);
+        const s = document.getElementById('speech-' + id);
+        m.addEventListener('click', () => {
+          playTone('click');
+          s.hidden = !s.hidden;
+          setTimeout(() => { s.hidden = true; }, 2600);
+        });
+      });
+
+      // Sound toggle
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('sound-icon').textContent = state.soundOn ? 'volume_up' : 'volume_off';
+        if (state.soundOn) playTone('click');
+      });
+
+      // Modals
+      const txModal = document.getElementById('tx-modal');
+      const pokedexModal = document.getElementById('pokedex-modal');
+
+      function openTx(type) {
+        state.txType = type;
+        document.getElementById('tx-modal-title').textContent = type === 'income' ? '記一筆收入' : '記一筆支出';
+        document.getElementById('submit-tx-btn').className = type === 'income'
+          ? 'px-5 py-2 rounded-md bg-primary text-on-primary font-label text-label-lg border-b-4 border-on-primary-container'
+          : 'px-5 py-2 rounded-md bg-error text-on-error font-label text-label-lg border-b-4 border-on-error-container';
+        txModal.showModal();
+      }
+
+      document.getElementById('btn-add-income').addEventListener('click', () => openTx('income'));
+      document.getElementById('empty-state-save-btn').addEventListener('click', () => openTx('income'));
+      document.getElementById('btn-add-expense').addEventListener('click', () => openTx('expense'));
+      document.getElementById('close-tx-modal').addEventListener('click', () => txModal.close());
+      document.getElementById('cancel-tx-btn').addEventListener('click', () => txModal.close());
+      document.getElementById('open-pokedex-btn').addEventListener('click', () => pokedexModal.showModal());
+      document.getElementById('close-pokedex-modal').addEventListener('click', () => pokedexModal.close());
+
+      document.getElementById('tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('tx-title-input').value.trim() || '日常紀錄';
+        const amt = Number(document.getElementById('tx-amount-input').value) || 0;
+        if (amt <= 0) return;
+
+        if (state.txType === 'income') {
+          state.income += amt;
+          state.panicMode = false;
+          playTone('income');
+        } else {
+          state.expense += amt;
+          if (amt >= 5000) state.panicMode = true;
+          playTone('expense');
+        }
+
+        const list = document.getElementById('transaction-list');
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-gutter-md p-3 rounded-lg bg-surface-container-low border border-outline-variant';
+        const isInc = state.txType === 'income';
+        li.innerHTML = `
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md ${isInc ? 'bg-primary-container text-on-primary-container' : 'bg-error-container text-on-error-container'} flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">${isInc ? 'payments' : 'shopping_bag'}</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${title}</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">剛剛・即時紀錄</span>
+            </div>
+          </div>
+          <span data-design-text-token="title-md" class="font-display text-title-md ${isInc ? 'text-primary' : 'text-error'} tabular-nums">${isInc ? '+' : '-'} ${fmt(amt)}</span>
+        `;
+        list.prepend(li);
+        document.getElementById('tx-form').reset();
+        txModal.close();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

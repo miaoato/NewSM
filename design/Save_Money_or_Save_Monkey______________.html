@@ -1,0 +1,463 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>收支統計與月度儲蓄報表 — Save Money or Save Monkey</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f334a5a85f9c3363===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cream-bg': '#FFF9EF',
+        'card-surface': '#FFFFFF',
+        'sage-primary': '#75A985',
+        'on-sage-primary': '#132A1B',
+        'honey-gold': '#F6C978',
+        'on-honey-gold': '#271900',
+        'cocoa-text': '#594A3C',
+        'coral-alert': '#E87968',
+        'on-coral-alert': '#2D0B06',
+        'light-wood': '#E8D8C0',
+        'on-light-wood': '#3B2E21',
+        'primary': '#366849',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCEFE2',
+        'on-primary-container': '#1D5033',
+        'secondary': '#7A5911',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEED8',
+        'on-secondary-container': '#412D00',
+        'surface': '#FFF9EF',
+        'on-surface': '#594A3C',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FFFDF8',
+        'surface-container': '#F7EFE1',
+        'surface-container-high': '#E8D8C0',
+        'on-surface-variant': '#6C5B4D',
+        'outline': '#857464',
+        'outline-variant': '#E2D3BE',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fredoka"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'progress-fill': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'progress-fill': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-cream-bg text-on-surface min-h-screen font-body">
+  <div class="min-h-screen flex flex-col max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg gap-gutter-lg">
+
+    <!-- A. 頂部品牌區（與其他頁面維持完全一致的 App Shell） -->
+    <header class="bg-card-surface rounded-xl border border-outline-variant px-gutter-lg py-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgqLa0VO0Cy5pPQyT26mjfNkj-YaPjMb1UIDtfy0uI30GGbSpNWlHko5aY6aiWFbt53E49tATIaTAn_A_DiXk7rnkkCBI-iuIVWAiMftzqUQsAYAyB1dKiKZNMrHAsZpV93msRcUthHwB9W_24__SGd-jiPVPwTLlV6AlIiY7qsbCgUFiVmKHOASdFgWL_lm2jalMScV2b-9LEl52qQZqFQh8sNy3GlMAasZTzgVB1fpulO-0" alt="Save Money or Save Monkey 猴子圖示" class="w-12 h-12 rounded-full object-cover border-2 border-light-wood shrink-0" data-stitch-original-src="32dfb44cd801ab54===../../images/monkey_logo.jpg">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-sm flex-wrap">
+            <h1 data-design-text-token="headline-md" class="font-display text-headline-md text-on-surface tracking-tight">
+              Save Money or Save Monkey
+            </h1>
+            <span id="header-status-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">儲蓄穩健中</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            守住錢包，還是放生猴子？
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-gutter-sm" aria-label="主功能導覽">
+        <a href="../monkey-wardrobe/MonkeyWardrobe.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="relative inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-honey-gold text-on-honey-gold border-b-4 border-secondary hover:opacity-95 active:translate-y-0.5 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">猴子圖鑑</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-card-surface text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2/4</span>
+          </span>
+        </a>
+
+        <button id="sound-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="切換音效開關" aria-pressed="true" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span id="sound-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg">
+
+      <!-- 頁面子標題與月份切換 -->
+      <section aria-label="報表篩選列" class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-card-surface text-on-surface border border-outline-variant shadow-sm hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">返回辦公室</span>
+          </a>
+          <div class="flex flex-col">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              收支統計與月度儲蓄報表
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              掌握每月現金流向與儲蓄率，讓猴子辦公室穩定成長！
+            </p>
+          </div>
+        </div>
+
+        <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-card-surface border border-outline-variant" role="group" aria-label="月份切換">
+          <button type="button" data-month="10" class="month-btn px-3.5 py-1.5 rounded-md font-label text-label-md text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md">2026 / 10月</span>
+          </button>
+          <button type="button" data-month="11" class="month-btn px-3.5 py-1.5 rounded-md font-label text-label-md text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md">2026 / 11月</span>
+          </button>
+          <button type="button" data-month="12" class="month-btn px-3.5 py-1.5 rounded-md font-label text-label-md bg-primary text-on-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md">2026 / 12月</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 四大月度核心指標 KPI -->
+      <section aria-label="月度核心財務指標" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <article class="bg-card-surface rounded-xl border border-outline-variant p-5 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">本月總收入</span>
+            <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">trending_up</span>
+          </div>
+          <span id="kpi-income" data-design-text-token="headline-lg" class="font-display text-headline-lg text-primary tabular-nums">NT$ 52,000</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">薪資＋接案收入</span>
+        </article>
+
+        <article class="bg-card-surface rounded-xl border border-outline-variant p-5 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">本月總支出</span>
+            <span class="material-symbols-outlined text-title-lg text-error" aria-hidden="true">trending_down</span>
+          </div>
+          <span id="kpi-expense" data-design-text-token="headline-lg" class="font-display text-headline-lg text-error tabular-nums">NT$ 13,500</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">較上月減少 8.4%</span>
+        </article>
+
+        <article class="bg-card-surface rounded-xl border border-outline-variant p-5 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">本月淨儲蓄</span>
+            <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">savings</span>
+          </div>
+          <span id="kpi-net" data-design-text-token="headline-lg" class="font-display text-headline-lg text-on-surface tabular-nums">+ NT$ 38,500</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">成功守住 2 隻猴子</span>
+        </article>
+
+        <article class="bg-card-surface rounded-xl border border-outline-variant p-5 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">本月儲蓄率</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">優於目標</span>
+            </span>
+          </div>
+          <span id="kpi-rate" data-design-text-token="headline-lg" class="font-display text-headline-lg text-primary tabular-nums">74.0%</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">目標儲蓄率 50.0%</span>
+        </article>
+      </section>
+
+      <!-- 中間雙欄圖表區 -->
+      <section aria-label="收支趨勢與類別佔比" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- 左側 (7 欄)：近 6 個月收支與儲蓄趨勢圖 -->
+        <article class="lg:col-span-7 bg-card-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">近 6 個月收支趨勢</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">收入、支出與淨儲蓄變化（單位：千元）</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-sage-primary inline-block"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">收入</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-coral-alert inline-block"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">支出</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-honey-gold inline-block"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">淨儲蓄</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 600 260" class="w-full h-auto min-w-[460px]" role="img" aria-label="近六個月收入與支出長條圖">
+              <!-- Grid lines -->
+              <line x1="48" y1="30" x2="576" y2="30" stroke="#E2D3BE" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="85" x2="576" y2="85" stroke="#E2D3BE" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="140" x2="576" y2="140" stroke="#E2D3BE" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="195" x2="576" y2="195" stroke="#E2D3BE" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="225" x2="576" y2="225" stroke="#857464" stroke-width="1.5"></line>
+
+              <!-- Y-axis labels -->
+              <text x="38" y="34" text-anchor="end" fill="#6C5B4D" font-size="12" font-family="Fredoka, sans-serif">60K</text>
+              <text x="38" y="89" text-anchor="end" fill="#6C5B4D" font-size="12" font-family="Fredoka, sans-serif">40K</text>
+              <text x="38" y="144" text-anchor="end" fill="#6C5B4D" font-size="12" font-family="Fredoka, sans-serif">20K</text>
+              <text x="38" y="199" text-anchor="end" fill="#6C5B4D" font-size="12" font-family="Fredoka, sans-serif">10K</text>
+              <text x="38" y="229" text-anchor="end" fill="#6C5B4D" font-size="12" font-family="Fredoka, sans-serif">0</text>
+
+              <!-- 7月 -->
+              <rect x="72" y="95" width="22" height="130" rx="6" fill="#75A985"></rect>
+              <rect x="98" y="150" width="22" height="75" rx="6" fill="#E87968"></rect>
+              <text x="96" y="246" text-anchor="middle" fill="#594A3C" font-size="12" font-family="Noto Sans TC, sans-serif">7月</text>
+
+              <!-- 8月 -->
+              <rect x="160" y="85" width="22" height="140" rx="6" fill="#75A985"></rect>
+              <rect x="186" y="142" width="22" height="83" rx="6" fill="#E87968"></rect>
+              <text x="184" y="246" text-anchor="middle" fill="#594A3C" font-size="12" font-family="Noto Sans TC, sans-serif">8月</text>
+
+              <!-- 9月 -->
+              <rect x="248" y="102" width="22" height="123" rx="6" fill="#75A985"></rect>
+              <rect x="274" y="158" width="22" height="67" rx="6" fill="#E87968"></rect>
+              <text x="272" y="246" text-anchor="middle" fill="#594A3C" font-size="12" font-family="Noto Sans TC, sans-serif">9月</text>
+
+              <!-- 10月 -->
+              <rect x="336" y="75" width="22" height="150" rx="6" fill="#75A985"></rect>
+              <rect x="362" y="160" width="22" height="65" rx="6" fill="#E87968"></rect>
+              <text x="360" y="246" text-anchor="middle" fill="#594A3C" font-size="12" font-family="Noto Sans TC, sans-serif">10月</text>
+
+              <!-- 11月 -->
+              <rect x="424" y="65" width="22" height="160" rx="6" fill="#75A985"></rect>
+              <rect x="450" y="168" width="22" height="57" rx="6" fill="#E87968"></rect>
+              <text x="448" y="246" text-anchor="middle" fill="#594A3C" font-size="12" font-family="Noto Sans TC, sans-serif">11月</text>
+
+              <!-- 12月 -->
+              <rect x="512" y="52" width="22" height="173" rx="6" fill="#366849"></rect>
+              <rect x="538" y="176" width="22" height="49" rx="6" fill="#E87968"></rect>
+              <text x="536" y="246" text-anchor="middle" fill="#366849" font-weight="700" font-size="12" font-family="Noto Sans TC, sans-serif">12月</text>
+
+              <!-- 淨儲蓄趨勢折線 -->
+              <polyline fill="none" stroke="#F6C978" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="96,170 184,162 272,168 360,140 448,122 536,102"></polyline>
+              <circle cx="96" cy="170" r="5" fill="#F6C978" stroke="#7A5911" stroke-width="2"></circle>
+              <circle cx="184" cy="162" r="5" fill="#F6C978" stroke="#7A5911" stroke-width="2"></circle>
+              <circle cx="272" cy="168" r="5" fill="#F6C978" stroke="#7A5911" stroke-width="2"></circle>
+              <circle cx="360" cy="140" r="5" fill="#F6C978" stroke="#7A5911" stroke-width="2"></circle>
+              <circle cx="448" cy="122" r="5" fill="#F6C978" stroke="#7A5911" stroke-width="2"></circle>
+              <circle cx="536" cy="102" r="6" fill="#F6C978" stroke="#7A5911" stroke-width="2"></circle>
+            </svg>
+          </div>
+        </article>
+
+        <!-- 右側 (5 欄)：支出類別佔比 -->
+        <article class="lg:col-span-5 bg-card-surface rounded-xl border border-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex flex-col">
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">本月支出類別佔比</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">總支出 NT$ 13,500 的消費結構</p>
+          </header>
+
+          <div class="flex items-center justify-center py-2">
+            <svg viewBox="0 0 180 180" class="w-44 h-44" role="img" aria-label="支出類別圓餅圖">
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#F7EFE1" stroke-width="24"></circle>
+              <!-- 居家採買 52% -->
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#75A985" stroke-width="24" stroke-dasharray="209 402" stroke-dashoffset="0" transform="rotate(-90 90 90)"></circle>
+              <!-- 餐飲手搖 26% -->
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#F6C978" stroke-width="24" stroke-dasharray="104 402" stroke-dashoffset="-209" transform="rotate(-90 90 90)"></circle>
+              <!-- 交通通勤 12% -->
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#E8D8C0" stroke-width="24" stroke-dasharray="48 402" stroke-dashoffset="-313" transform="rotate(-90 90 90)"></circle>
+              <!-- 娛樂購物 10% -->
+              <circle cx="90" cy="90" r="64" fill="none" stroke="#E87968" stroke-width="24" stroke-dasharray="41 402" stroke-dashoffset="-361" transform="rotate(-90 90 90)"></circle>
+              <text x="90" y="85" text-anchor="middle" fill="#6C5B4D" font-size="12" font-family="Noto Sans TC, sans-serif">總支出</text>
+              <text x="90" y="106" text-anchor="middle" fill="#594A3C" font-size="16" font-weight="700" font-family="Fredoka, sans-serif">NT$ 13.5K</text>
+            </svg>
+          </div>
+
+          <ul class="flex flex-col gap-2.5">
+            <li class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-sage-primary shrink-0"></span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">居家生活採買</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-display text-label-lg text-on-surface tabular-nums">52%・NT$ 7,020</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-honey-gold shrink-0"></span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">餐飲與手搖飲</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-display text-label-lg text-on-surface tabular-nums">26%・NT$ 3,510</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-light-wood shrink-0"></span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">交通與通勤</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-display text-label-lg text-on-surface tabular-nums">12%・NT$ 1,620</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-coral-alert shrink-0"></span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">娛樂與購物</span>
+              </div>
+              <span data-design-text-token="label-lg" class="font-display text-label-lg text-on-surface tabular-nums">10%・NT$ 1,350</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- 底部：財務長「可可豆」月度診斷卡片 -->
+      <section aria-label="財務長月度診斷">
+        <article class="bg-card-surface rounded-xl border-2 border-light-wood p-gutter-lg shadow-sm flex flex-col md:flex-row items-center gap-gutter-lg">
+          <div class="w-24 h-24 shrink-0 flex items-center justify-center rounded-full bg-surface-container border border-outline-variant p-2">
+            <svg viewBox="0 0 160 170" class="w-full h-full" aria-hidden="true">
+              <ellipse cx="80" cy="120" rx="28" ry="26" fill="#5E8B6E" stroke="#366849" stroke-width="3.5"></ellipse>
+              <circle cx="34" cy="58" r="14" fill="#C49A76" stroke="#594A3C" stroke-width="3.5"></circle>
+              <circle cx="126" cy="58" r="14" fill="#C49A76" stroke="#594A3C" stroke-width="3.5"></circle>
+              <ellipse cx="80" cy="58" rx="41" ry="34" fill="#C49A76" stroke="#594A3C" stroke-width="3.5"></ellipse>
+              <path d="M46 58 C46 38, 68 38, 80 48 C92 38, 114 38, 114 58 C114 78, 98 89, 80 89 C62 89, 46 78, 46 58 Z" fill="#FFF5EA"></path>
+              <circle cx="63" cy="57" r="7" fill="#4A3728"></circle>
+              <circle cx="60.5" cy="54.5" r="2.6" fill="#FFFFFF"></circle>
+              <circle cx="97" cy="57" r="7" fill="#4A3728"></circle>
+              <circle cx="94.5" cy="54.5" r="2.6" fill="#FFFFFF"></circle>
+              <ellipse cx="52" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+              <ellipse cx="108" cy="68" rx="6" ry="3.8" fill="#E87968" opacity="0.45"></ellipse>
+              <path d="M73 72 Q80 79 87 72" fill="none" stroke="#594A3C" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="flex-1 flex flex-col gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">財務長「可可豆」的月度總評</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+                <span data-design-text-token="label-md">表現極佳</span>
+              </span>
+            </div>
+            <p id="cfo-diagnosis-text" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              這個月的手搖飲與衝動購物明顯減少，淨儲蓄率衝上 74%！只要再多存 NT$ 1,500 就能解鎖「提神熱拿鐵馬克杯」，月底前很有機會迎來第三隻猴子喔！
+            </p>
+          </div>
+          <a href="../achievements/Achievements.html" class="px-5 py-2.5 rounded-md bg-primary text-on-primary border-b-4 border-on-primary-container font-label text-label-lg hover:opacity-95 active:translate-y-0.5 transition-transform duration-state-change shrink-0">
+            <span data-design-text-token="label-lg">前往領取獎勵</span>
+          </a>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const monthlyData = {
+        10: {
+          income: 'NT$ 46,000',
+          expense: 'NT$ 18,200',
+          net: '+ NT$ 27,800',
+          rate: '60.4%',
+          diagnosis: '10 月份餐飲聚會稍多，但整體依然維持 60% 以上儲蓄率，香蕉丸非常滿意！',
+        },
+        11: {
+          income: 'NT$ 49,500',
+          expense: 'NT$ 14,740',
+          net: '+ NT$ 34,760',
+          rate: '70.2%',
+          diagnosis: '11 月成功克制了購物節衝動，存款一舉突破 3 萬大關，我也正式加入辦公室了！',
+        },
+        12: {
+          income: 'NT$ 52,000',
+          expense: 'NT$ 13,500',
+          net: '+ NT$ 38,500',
+          rate: '74.0%',
+          diagnosis: '這個月的手搖飲與衝動購物明顯減少，淨儲蓄率衝上 74%！只要再多存 NT$ 1,500 就能解鎖「提神熱拿鐵馬克杯」，月底前很有機會迎來第三隻猴子喔！',
+        },
+      };
+
+      document.querySelectorAll('.month-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.month;
+          const d = monthlyData[m];
+          document.querySelectorAll('.month-btn').forEach((b) => {
+            b.className = 'month-btn px-3.5 py-1.5 rounded-md font-label text-label-md text-on-surface-variant hover:bg-surface-container transition-colors duration-state-change';
+          });
+          btn.className = 'month-btn px-3.5 py-1.5 rounded-md font-label text-label-md bg-primary text-on-primary transition-colors duration-state-change';
+
+          document.getElementById('kpi-income').textContent = d.income;
+          document.getElementById('kpi-expense').textContent = d.expense;
+          document.getElementById('kpi-net').textContent = d.net;
+          document.getElementById('kpi-rate').textContent = d.rate;
+          document.getElementById('cfo-diagnosis-text').textContent = d.diagnosis;
+        });
+      });
+
+      let soundOn = true;
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        soundOn = !soundOn;
+        document.getElementById('sound-icon').textContent = soundOn ? 'volume_up' : 'volume_off';
+      });
+    })();
+  </script>
+
+
+</body></html>
