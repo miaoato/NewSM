@@ -18,6 +18,12 @@ export interface Transaction {
   type: TransactionType;
   category: string;
   date: string;
+  timePart?: string;
+  expenseAccount?: string;
+  incomeAccount?: string;
+  currency?: string;
+  invoiceNumber?: string;
+  tags?: string;
   timeLabel: string;
   note?: string;
   icon: string;

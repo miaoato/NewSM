@@ -307,6 +307,92 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [discoUntil, setDiscoUntil] = useState(0);
   const [bubbleUntil, setBubbleUntil] = useState(0);
   const [campfireUntil, setCampfireUntil] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const usedNativeFsRef = useRef(false);
+
+  const handleQuickSwitchScene = () => {
+    const unlockedList = ALL_SCENES.filter((s) => unlockedSceneIds.includes(s.id));
+    if (unlockedList.length <= 1) {
+      onBananaNotice('尚未解鎖其他場景', '完成每日任務即可解鎖更多世界場景，之後就能一鍵快速切換！');
+      return;
+    }
+    const curIdx = unlockedList.findIndex((s) => s.id === activeSceneId);
+    const nextScene = unlockedList[(curIdx + 1) % unlockedList.length];
+    onSelectScene(nextScene.id);
+  };
+
+  const handleExitFullscreen = () => {
+    setIsFullscreen(false);
+    usedNativeFsRef.current = false;
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    } catch {
+      // Ignore fullscreen exit errors
+    }
+    try {
+      const ori = screen.orientation as unknown as { unlock?: () => void };
+      ori?.unlock?.();
+    } catch {
+      // Ignore orientation unlock errors
+    }
+  };
+
+  const handleToggleFullscreen = () => {
+    if (isFullscreen) {
+      handleExitFullscreen();
+      return;
+    }
+    setIsFullscreen(true);
+    setPropBagOpen(false);
+    try {
+      const el = officeRef.current as
+        | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> })
+        | null;
+      if (el?.requestFullscreen) {
+        el.requestFullscreen()
+          .then(() => {
+            usedNativeFsRef.current = true;
+            try {
+              const ori = screen.orientation as unknown as {
+                lock?: (mode: string) => Promise<void>;
+              };
+              ori?.lock?.('landscape')?.catch?.(() => {});
+            } catch {
+              // Ignore orientation lock restriction
+            }
+          })
+          .catch(() => {});
+      } else if (el?.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Fallback CSS fullscreen already covers the viewport
+    }
+  };
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleExitFullscreen();
+    };
+    const onFsChange = () => {
+      if (!document.fullscreenElement && usedNativeFsRef.current) {
+        handleExitFullscreen();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
+  }, [isFullscreen]);
 
   useEffect(() => {
     setBgError(false);
@@ -1703,16 +1789,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                   <button
                     type="button"
-                    onClick={() =>
-                      document.getElementById('scene-goals')?.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start',
-                      })
-                    }
+                    onClick={handleQuickSwitchScene}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-sm text-primary" aria-hidden="true">public</span>
-                    <span>切換場景 ({unlockedWorldCount}/10)</span>
+                    <span className="material-symbols-outlined text-sm text-primary" aria-hidden="true">swap_horiz</span>
+                    <span>快速切換 ({unlockedWorldCount}/10)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleFullscreen}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-container border border-secondary/40 hover:opacity-90 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-sm" aria-hidden="true">fullscreen</span>
+                    <span>全畫面</span>
                   </button>
 
                   <button
@@ -1789,8 +1879,113 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           return (
         <div
           ref={officeRef}
-          className="relative w-full aspect-[16/9] min-h-[300px] sm:min-h-[360px] max-h-[560px] rounded-2xl overflow-hidden border-2 border-light-wood bg-surface-container select-none"
+          className={
+            isFullscreen
+              ? 'fixed inset-0 z-50 w-screen h-[100dvh] rounded-none border-0 bg-cocoa-text overflow-hidden select-none'
+              : 'relative w-full aspect-[16/9] min-h-[300px] sm:min-h-[360px] max-h-[560px] rounded-2xl overflow-hidden border-2 border-light-wood bg-surface-container select-none'
+          }
         >
+          {/* 全畫面懸浮控制列（支援手機橫向旋轉與安全邊界） */}
+          {isFullscreen && (
+            <div className="absolute top-3 inset-x-3 z-50 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+              <div className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-card-surface/90 backdrop-blur-sm border border-outline-variant shadow-md">
+                <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
+                  {activeScene.icon}
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-on-surface whitespace-nowrap">
+                  {activeScene.name}
+                </span>
+                <span className="hidden sm:inline text-[11px] font-semibold text-on-surface-variant">
+                  {balance < 10000 ? '空房間' : `${unlockedMonkeys.length}/7 隻`}
+                </span>
+              </div>
+
+              <span className="landscape:hidden sm:hidden pointer-events-none px-2.5 py-1 rounded-lg bg-on-surface/70 text-card-surface text-[11px] font-semibold shadow">
+                橫轉手機視野更寬廣
+              </span>
+
+              <div className="pointer-events-auto flex items-center gap-1.5 flex-wrap">
+                {balance >= 10000 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleSpawnBanana}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-honey-gold/95 text-on-honey-gold border border-secondary text-xs font-bold shadow cursor-pointer"
+                    >
+                      <span>{activeBanana ? '收起香蕉' : `餵香蕉 (${bananas})`}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPropBagOpen((v) => !v)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-card-surface/90 text-on-surface border border-outline-variant text-xs font-bold shadow cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-sm text-secondary" aria-hidden="true">backpack</span>
+                      <span>道具 ({Object.values(propInventory).reduce((a, b) => a + b, 0)})</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={handleQuickSwitchScene}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-card-surface/90 text-on-surface border border-outline-variant text-xs font-bold shadow cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-sm text-primary" aria-hidden="true">swap_horiz</span>
+                  <span>快速切換</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExitFullscreen}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-error text-on-error text-xs font-bold shadow cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true">fullscreen_exit</span>
+                  <span>退出</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 全畫面快速道具列 */}
+          {isFullscreen && propBagOpen && (
+            <div className="absolute top-14 right-3 z-50 w-[min(92vw,420px)] max-h-[55vh] overflow-y-auto rounded-2xl bg-card-surface/95 backdrop-blur-sm border-2 border-light-wood p-3 shadow-2xl">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-on-surface">點選道具立即放入場景</span>
+                <button
+                  type="button"
+                  onClick={() => setPropBagOpen(false)}
+                  className="w-6 h-6 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                {SHOP_PROPS.map((prop) => {
+                  const count = propInventory[prop.id] || 0;
+                  return (
+                    <button
+                      key={prop.id}
+                      type="button"
+                      disabled={count <= 0}
+                      onClick={() => handleDeployProp(prop.id)}
+                      className={`rounded-xl border p-1.5 flex flex-col items-center gap-0.5 text-center ${
+                        count > 0
+                          ? 'bg-card-surface border-sage-primary hover:bg-primary-container/25 cursor-pointer'
+                          : 'bg-surface-container border-outline-variant opacity-50 cursor-not-allowed'
+                      }`}
+                    >
+                      <ScenePropSvg
+                        propId={prop.id}
+                        opened={prop.id === 'mystery-box' || prop.id === 'banana-pinata'}
+                        className="w-9 h-9"
+                      />
+                      <span className="text-[10px] font-bold text-on-surface truncate w-full">{prop.name}</span>
+                      <span className="text-[10px] font-semibold text-secondary tabular-nums">×{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {!bgError ? (
             <img
               src={activeScene.imageSrc}

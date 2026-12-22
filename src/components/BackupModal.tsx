@@ -68,7 +68,13 @@ export const BackupModal: React.FC<BackupModalProps> = ({
     if (!file) return;
     setSelectedFileName(file.name);
     try {
-      const text = await file.text();
+      const buffer = await file.arrayBuffer();
+      let text: string;
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch {
+        text = new TextDecoder('big5').decode(buffer);
+      }
       const result = parseBackupFileContent(file.name, text);
       setParsedResult(result);
     } catch {
@@ -193,7 +199,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
-                  輸出 UTF-8 中文試算表，可用 Excel 或 Google 試算表直接瀏覽整理。
+                  依標準 11 欄格式輸出／匯入：日期、類型、支出帳戶、收入帳戶、分類、項目、金額、貨幣、發票號碼、備註、標籤。
                 </p>
               </div>
               <button

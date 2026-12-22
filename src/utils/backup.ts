@@ -88,15 +88,60 @@ function escapeCsvCell(value: string | number | undefined): string {
   return safeStr;
 }
 
+function formatCsvDateTime(date: string, timePart?: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+  const dateStr = match
+    ? `${match[1]}/${Number(match[2])}/${Number(match[3])}`
+    : date.trim();
+  const timeStr = timePart && /^\d{1,2}:\d{2}$/.test(timePart.trim()) ? timePart.trim() : '00:00';
+  return `${dateStr} ${timeStr}`;
+}
+
+function parseCsvDateTime(raw: string): { date: string; timePart?: string } {
+  const trimmed = raw.trim();
+  // Match YYYY/M/D HH:mm, YYYY-MM-DD HH:mm, YYYY/M/D, or YYYY-MM-DD
+  const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}:\d{2})(?::\d{2})?)?/.exec(trimmed);
+  if (!match) {
+    return { date: getDateSlug() };
+  }
+  const y = match[1];
+  const m = String(Number(match[2])).padStart(2, '0');
+  const d = String(Number(match[3])).padStart(2, '0');
+  const timePart = match[4]
+    ? match[4]
+        .split(':')
+        .map((part) => part.padStart(2, '0'))
+        .join(':')
+    : undefined;
+  return { date: `${y}-${m}-${d}`, timePart };
+}
+
 export function exportTransactionsCsv(transactions: Transaction[]): string {
-  const headers = ['日期', '類型', '分類', '項目名稱', '金額', '備註'];
+  const headers = [
+    '日期',
+    '類型',
+    '支出帳戶',
+    '收入帳戶',
+    '分類',
+    '項目',
+    '金額',
+    '貨幣',
+    '發票號碼',
+    '備註',
+    '標籤',
+  ];
   const rows = transactions.map((tx) => [
-    escapeCsvCell(tx.date),
+    escapeCsvCell(formatCsvDateTime(tx.date, tx.timePart)),
     escapeCsvCell(tx.type === 'income' ? '收入' : '支出'),
+    escapeCsvCell(tx.expenseAccount ?? (tx.type === 'expense' ? '現金' : '')),
+    escapeCsvCell(tx.incomeAccount ?? (tx.type === 'income' ? '現金' : '')),
     escapeCsvCell(tx.category),
     escapeCsvCell(tx.title),
     escapeCsvCell(Math.round(tx.amount)),
+    escapeCsvCell(tx.currency || 'TWD'),
+    escapeCsvCell(tx.invoiceNumber || ''),
     escapeCsvCell(tx.note || ''),
+    escapeCsvCell(tx.tags || ''),
   ]);
   const csvBody = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
   // UTF-8 BOM ensures Microsoft Excel opens Traditional Chinese characters without garbled text
@@ -105,7 +150,18 @@ export function exportTransactionsCsv(transactions: Transaction[]): string {
   return filename;
 }
 
+const SHORT_CATEGORY_ICONS: Record<string, string> = {
+  食: 'restaurant',
+  衣: 'checkroom',
+  住: 'home',
+  行: 'directions_transit',
+  育: 'menu_book',
+  樂: 'celebration',
+};
+
 function resolveCategoryIcon(type: TransactionType, category: string): string {
+  if (SHORT_CATEGORY_ICONS[category]) return SHORT_CATEGORY_ICONS[category];
+  if (category === '他') return type === 'income' ? 'payments' : 'category';
   const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const matched = list.find((c) => c.label === category);
   if (matched) return matched.icon;
@@ -117,14 +173,14 @@ function sanitizeTransaction(raw: unknown, idx: number): Transaction | null {
   const obj = raw as Record<string, unknown>;
   const type: TransactionType = obj.type === 'income' ? 'income' : obj.type === 'expense' ? 'expense' : 'expense';
   const amount = Number(obj.amount);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
+  if (!Number.isFinite(amount) || amount < 0) return null;
 
   const category =
     typeof obj.category === 'string' && obj.category.trim()
       ? obj.category.trim().slice(0, 30)
       : type === 'income'
-        ? '其他收入'
-        : '其他支出';
+        ? '他'
+        : '他';
 
   const title =
     typeof obj.title === 'string' && obj.title.trim()
@@ -135,6 +191,36 @@ function sanitizeTransaction(raw: unknown, idx: number): Transaction | null {
     typeof obj.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.date.trim())
       ? obj.date.trim()
       : getDateSlug();
+
+  const timePart =
+    typeof obj.timePart === 'string' && /^\d{1,2}:\d{2}$/.test(obj.timePart.trim())
+      ? obj.timePart.trim()
+      : undefined;
+
+  const expenseAccount =
+    typeof obj.expenseAccount === 'string' && obj.expenseAccount.trim()
+      ? obj.expenseAccount.trim().slice(0, 40)
+      : undefined;
+
+  const incomeAccount =
+    typeof obj.incomeAccount === 'string' && obj.incomeAccount.trim()
+      ? obj.incomeAccount.trim().slice(0, 40)
+      : undefined;
+
+  const currency =
+    typeof obj.currency === 'string' && obj.currency.trim()
+      ? obj.currency.trim().slice(0, 10)
+      : undefined;
+
+  const invoiceNumber =
+    typeof obj.invoiceNumber === 'string' && obj.invoiceNumber.trim()
+      ? obj.invoiceNumber.trim().slice(0, 30)
+      : undefined;
+
+  const tags =
+    typeof obj.tags === 'string' && obj.tags.trim()
+      ? obj.tags.trim().slice(0, 80)
+      : undefined;
 
   const note =
     typeof obj.note === 'string' && obj.note.trim() ? obj.note.trim().slice(0, 200) : undefined;
@@ -152,7 +238,7 @@ function sanitizeTransaction(raw: unknown, idx: number): Transaction | null {
   const timeLabel =
     typeof obj.timeLabel === 'string' && obj.timeLabel.trim()
       ? obj.timeLabel.trim().slice(0, 60)
-      : `${date}・${category}`;
+      : `${date}${timePart ? ` ${timePart}` : ''}・${category}`;
 
   return {
     id,
@@ -161,6 +247,12 @@ function sanitizeTransaction(raw: unknown, idx: number): Transaction | null {
     type,
     category,
     date,
+    timePart,
+    expenseAccount,
+    incomeAccount,
+    currency,
+    invoiceNumber,
+    tags,
     timeLabel,
     note,
     icon,
@@ -228,32 +320,45 @@ export function parseBackupFileContent(fileName: string, content: string): Parse
     const header = rows[0].map((h) => h.trim());
     const dateIdx = header.findIndex((h) => h === '日期' || h.toLowerCase() === 'date');
     const typeIdx = header.findIndex((h) => h === '類型' || h.toLowerCase() === 'type');
+    const expAccIdx = header.findIndex((h) => h === '支出帳戶' || h.toLowerCase() === 'expenseaccount');
+    const incAccIdx = header.findIndex((h) => h === '收入帳戶' || h.toLowerCase() === 'incomeaccount');
     const catIdx = header.findIndex((h) => h === '分類' || h.toLowerCase() === 'category');
-    const titleIdx = header.findIndex((h) => h === '項目名稱' || h === '項目' || h.toLowerCase() === 'title');
+    const titleIdx = header.findIndex((h) => h === '項目' || h === '項目名稱' || h.toLowerCase() === 'title');
     const amtIdx = header.findIndex((h) => h === '金額' || h.toLowerCase() === 'amount');
+    const currIdx = header.findIndex((h) => h === '貨幣' || h.toLowerCase() === 'currency');
+    const invIdx = header.findIndex((h) => h === '發票號碼' || h.toLowerCase() === 'invoice');
     const noteIdx = header.findIndex((h) => h === '備註' || h.toLowerCase() === 'note');
+    const tagsIdx = header.findIndex((h) => h === '標籤' || h.toLowerCase() === 'tags');
 
     if (amtIdx === -1 || (typeIdx === -1 && titleIdx === -1)) {
       return {
         ok: false,
-        error: 'CSV 欄位格式不符合（需包含「日期,類型,分類,項目名稱,金額,備註」）。',
+        error: 'CSV 欄位格式不符合（需包含「日期,類型,支出帳戶,收入帳戶,分類,項目,金額,貨幣,發票號碼,備註,標籤」）。',
       };
     }
 
     const imported: Transaction[] = [];
     for (let i = 1; i < rows.length; i++) {
       const cols = rows[i];
-      const rawType = (typeIdx >= 0 ? cols[typeIdx] : '').trim().toLowerCase();
+      const rawType = (typeIdx >= 0 ? cols[typeIdx] || '' : '').trim().toLowerCase();
+      if (!rawType && !(cols[titleIdx] || '').trim() && !(cols[amtIdx] || '').trim()) {
+        continue;
+      }
       const type: TransactionType =
         rawType === '收入' || rawType === 'income' ? 'income' : 'expense';
-      const rawAmt = Number((cols[amtIdx] || '').replace(/[NT$,\s]/g, ''));
-      if (!Number.isFinite(rawAmt) || rawAmt <= 0) continue;
+      const cleanedAmt = (cols[amtIdx] || '').replace(/[NT$,\s]/g, '');
+      const rawAmt = cleanedAmt === '' ? NaN : Number(cleanedAmt);
+      if (!Number.isFinite(rawAmt) || rawAmt < 0) continue;
 
-      const rawDate = dateIdx >= 0 ? cols[dateIdx].trim() : getDateSlug();
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : getDateSlug();
-      const category = (catIdx >= 0 ? cols[catIdx].trim() : '') || (type === 'income' ? '其他收入' : '其他支出');
-      const title = (titleIdx >= 0 ? cols[titleIdx].trim() : '') || category;
-      const rawNote = noteIdx >= 0 ? cols[noteIdx].trim().replace(/^'/, '') : '';
+      const { date, timePart } = parseCsvDateTime(dateIdx >= 0 ? cols[dateIdx] || '' : '');
+      const category = (catIdx >= 0 ? cols[catIdx] || '' : '').trim() || '他';
+      const title = (titleIdx >= 0 ? cols[titleIdx] || '' : '').trim() || category;
+      const expenseAccount = (expAccIdx >= 0 ? cols[expAccIdx] || '' : '').trim();
+      const incomeAccount = (incAccIdx >= 0 ? cols[incAccIdx] || '' : '').trim();
+      const currency = (currIdx >= 0 ? cols[currIdx] || '' : '').trim() || 'TWD';
+      const invoiceNumber = (invIdx >= 0 ? cols[invIdx] || '' : '').trim();
+      const rawNote = (noteIdx >= 0 ? cols[noteIdx] || '' : '').trim().replace(/^'/, '');
+      const tags = (tagsIdx >= 0 ? cols[tagsIdx] || '' : '').trim();
 
       imported.push({
         id: `tx-csv-${Date.now()}-${i}`,
@@ -262,14 +367,20 @@ export function parseBackupFileContent(fileName: string, content: string): Parse
         type,
         category: category.slice(0, 30),
         date,
-        timeLabel: `${date}・${category.slice(0, 20)}`,
+        timePart,
+        expenseAccount: expenseAccount ? expenseAccount.slice(0, 40) : undefined,
+        incomeAccount: incomeAccount ? incomeAccount.slice(0, 40) : undefined,
+        currency: currency.slice(0, 10),
+        invoiceNumber: invoiceNumber ? invoiceNumber.slice(0, 30) : undefined,
+        tags: tags ? tags.slice(0, 80) : undefined,
+        timeLabel: `${date}${timePart ? ` ${timePart}` : ''}・${category.slice(0, 20)}`,
         note: rawNote ? rawNote.slice(0, 200) : undefined,
         icon: resolveCategoryIcon(type, category),
       });
     }
 
     if (imported.length === 0) {
-      return { ok: false, error: 'CSV 中找不到任何有效的正數金額交易紀錄。' };
+      return { ok: false, error: 'CSV 中找不到任何有效的交易紀錄列。' };
     }
 
     return { ok: true, kind: 'csv', transactions: imported };
