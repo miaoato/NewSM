@@ -67,9 +67,9 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="material-symbols-outlined text-2xl" aria-hidden="true">savings</span>
           </div>
         )}
-        <div className="flex flex-col">
+        <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="font-display text-lg md:text-xl font-bold text-on-surface tracking-tight whitespace-nowrap">
+            <h1 className="font-display text-base sm:text-lg md:text-xl font-bold text-on-surface tracking-tight sm:whitespace-nowrap leading-tight">
               Save Money or Save Monkey
             </h1>
             <span
@@ -86,12 +86,15 @@ export const Header: React.FC<HeaderProps> = ({
       </button>
 
       {/* Navigation & Actions Zone */}
-      <nav className="flex items-center flex-wrap gap-2 md:gap-4" aria-label="主功能導覽">
-        <div className="flex items-center gap-1">
+      <nav
+        className="w-full lg:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 md:gap-4"
+        aria-label="主功能導覽"
+      >
+        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className={`px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentView === 'dashboard'
                 ? 'text-primary bg-primary-container/60'
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -102,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('transactions')}
-            className={`px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentView === 'transactions'
                 ? 'text-primary bg-primary-container/60'
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -113,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('achievements')}
-            className={`relative px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentView === 'achievements'
                 ? 'text-primary bg-primary-container/60'
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -129,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('shop')}
-            className={`relative px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentView === 'shop'
                 ? 'text-primary bg-primary-container/60'
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -143,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('reports')}
-            className={`px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs md:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               currentView === 'reports'
                 ? 'text-primary bg-primary-container/60'
                 : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -153,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2 shrink-0">
+        <div className="flex items-center flex-wrap gap-2 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => onNavigate('wardrobe')}

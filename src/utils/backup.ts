@@ -53,6 +53,15 @@ function getDateSlug(): string {
   return `${y}-${m}-${d}`;
 }
 
+export function sortTransactionsByDateDesc(list: Transaction[]): Transaction[] {
+  return [...list].sort((a, b) => {
+    const keyA = `${a.date}T${(a.timePart || '00:00').padStart(5, '0')}`;
+    const keyB = `${b.date}T${(b.timePart || '00:00').padStart(5, '0')}`;
+    if (keyA !== keyB) return keyB.localeCompare(keyA);
+    return b.id.localeCompare(a.id, undefined, { numeric: true });
+  });
+}
+
 function triggerFileDownload(content: string, filename: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -383,7 +392,7 @@ export function parseBackupFileContent(fileName: string, content: string): Parse
       return { ok: false, error: 'CSV 中找不到任何有效的交易紀錄列。' };
     }
 
-    return { ok: true, kind: 'csv', transactions: imported };
+    return { ok: true, kind: 'csv', transactions: sortTransactionsByDateDesc(imported) };
   }
 
   // JSON full backup parse
@@ -398,9 +407,11 @@ export function parseBackupFileContent(fileName: string, content: string): Parse
       return { ok: false, error: 'JSON 格式不正確，找不到有效的記帳與存檔資料。' };
     }
 
-    const sanitizedTransactions = rawState.transactions
-      .map((tx, idx) => sanitizeTransaction(tx, idx))
-      .filter((tx): tx is Transaction => tx !== null);
+    const sanitizedTransactions = sortTransactionsByDateDesc(
+      rawState.transactions
+        .map((tx, idx) => sanitizeTransaction(tx, idx))
+        .filter((tx): tx is Transaction => tx !== null),
+    );
 
     const unlockedScenes = Array.isArray(rawState.unlockedSceneIds)
       ? Array.from(

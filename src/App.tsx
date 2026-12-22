@@ -40,6 +40,7 @@ import {
   Transaction,
   TransactionType,
 } from './types/app';
+import { sortTransactionsByDateDesc } from './utils/backup';
 import { playSound } from './utils/sound';
 
 const STORAGE_KEY = 'save-money-or-save-monkey-state-v2';
@@ -90,6 +91,9 @@ function loadInitialState(): AppState {
     return {
       ...INITIAL_APP_STATE,
       ...parsed,
+      transactions: Array.isArray(parsed.transactions)
+        ? sortTransactionsByDateDesc(parsed.transactions)
+        : INITIAL_APP_STATE.transactions,
       unlockedSceneIds: unlocked,
       unlockedCostumeIds: unlockedCostumes,
       monkeyCostumes,
@@ -335,7 +339,7 @@ export default function App() {
     setActivePresetAmount(null);
     setState((prev) => ({
       ...prev,
-      transactions: [newTx, ...prev.transactions],
+      transactions: sortTransactionsByDateDesc([newTx, ...prev.transactions]),
       coins: prev.coins + earnedCoins,
       doubleCoinBonusCharges: usedDoubleMagnet
         ? Math.max(0, prev.doubleCoinBonusCharges - 1)
@@ -804,7 +808,10 @@ export default function App() {
   const handleImportJsonBackup = (restored: AppState) => {
     playSound('unlock', state.soundOn);
     setActivePresetAmount(null);
-    setState(restored);
+    setState({
+      ...restored,
+      transactions: sortTransactionsByDateDesc(restored.transactions),
+    });
     addToast({
       variant: 'success',
       title: '完整資料還原成功！',
@@ -824,8 +831,9 @@ export default function App() {
       overrideIncome: null,
       overrideExpense: null,
       panicMode: false,
-      transactions:
+      transactions: sortTransactionsByDateDesc(
         mode === 'replace' ? importedTxs : [...importedTxs, ...prev.transactions],
+      ),
     }));
     addToast({
       variant: 'success',
